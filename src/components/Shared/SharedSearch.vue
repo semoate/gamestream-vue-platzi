@@ -1,18 +1,41 @@
 <script setup>
 import IconSearch from '../Icons/IconSearch.vue'
+import { ref, computed} from 'vue'
 
+
+const emit = defineEmits(['search'])
+const model = defineModel()
+
+const isActive = ref(false)
+
+const onFocus = () => {
+  isActive.value = true
+}
+
+const onBlur = () => {
+  isActive.value = false
+}
+
+
+const searchClasses = computed(() => {
+  return {
+    'search--active': isActive.value
+  }
+})
 </script>
 
 <template>
-  <form @submit="onSearch">
-    <div class="search" :class="classes">
+  <form @submit.prevent="() => {
+    emit('search')
+  }">
+    <div class="search" :class="searchClasses">
       <input
+      v-model="model"
         class="search__input"
-        v-model="model"
-        @focus="onFocus"
-        @blur="onBlur"
         type="text"
         placeholder="Buscar"
+        @focus="onFocus"
+        @blur="onBlur"
       />
       <button class="search__submit" type="submit">
         <IconSearch />
